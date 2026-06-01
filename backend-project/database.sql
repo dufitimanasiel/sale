@@ -34,4 +34,4 @@ CREATE TABLE IF NOT EXISTS Sale (
     FOREIGN KEY (productCode) REFERENCES Product(productCode)
 );
 
-INSERT INTO users (username, password) VALUES ('admin', '$2b$10$EixZaYb4Jv5n93X5d7q7Ze4Y8X9V6B5N4M3L2K1J0H9G8F7E6D5C4B');
+INSERT IGNORE INTO users (username, password) VALUES ('admin', '$2b$10$EixZaYb4Jv5n93X5d7q7Ze4Y8X9V6B5N4M3L2K1J0H9G8F7E6D5C4B');

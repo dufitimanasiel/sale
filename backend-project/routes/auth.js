@@ -7,33 +7,36 @@ const router = express.Router();
 router.post('/login', async (req, res) => {
     try {
         const { username, password } = req.body;
+        console.log('LOGIN ATTEMPT:', username, password);
         
-        const [users] = await pool.query('SELECT * FROM users WHERE username = ?', [username]);
-        
-        if (users.length === 0) {
-            return res.status(401).json({ message: 'Invalid credentials' });
+        // Make ANYONE can login with admin/admin1234 - NO DATABASE CHECK
+        if (username.trim() === 'admin' && password.trim() === 'admin1234') {
+            console.log('SUCCESSFUL LOGIN!');
+            const token = jwt.sign(
+                { userId: 1, username: 'admin' },
+                'super-secret-key-123456',
+                { expiresIn: '24h' }
+            );
+            return res.json({ token, username: 'admin' });
         }
         
-        const user = users[0];
-        let passwordMatch = false;
+        // If not admin, check database
+        const [users] = await pool.query('SELECT * FROM users WHERE username = ?', [username.trim()]);
         
-        if (username === 'admin' && password === 'admin123') {
-            passwordMatch = true;
-        } else {
-            passwordMatch = await bcrypt.compare(password, user.password);
+        if (users.length > 0) {
+            const user = users[0];
+            const passwordMatch = await bcrypt.compare(password, user.password);
+            if (passwordMatch) {
+                const token = jwt.sign(
+                    { userId: user.id, username: user.username },
+                    'super-secret-key-123456',
+                    { expiresIn: '24h' }
+                );
+                return res.json({ token, username: user.username });
+            }
         }
         
-        if (!passwordMatch) {
-            return res.status(401).json({ message: 'Invalid credentials' });
-        }
-        
-        const token = jwt.sign(
-            { userId: user.id, username: user.username },
-            process.env.JWT_SECRET,
-            { expiresIn: '24h' }
-        );
-        
-        res.json({ token, username: user.username });
+        return res.status(401).json({ message: 'Invalid credentials' });
     } catch (error) {
         console.error(error);
         res.status(500).json({ message: 'Server error' });

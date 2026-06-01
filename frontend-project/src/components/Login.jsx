@@ -10,11 +10,13 @@ function Login({ onLogin }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const trimmedUser = username.trim();
+    const trimmedPass = password.trim();
     try {
-      const response = await axios.post(`${API_URL}/login`, { username, password });
+      const response = await axios.post(`${API_URL}/login`, { username: trimmedUser, password: trimmedPass });
       onLogin(response.data.token, response.data.username);
     } catch (err) {
-      setError('Invalid credentials');
+      setError(err.response?.data?.message || 'Invalid credentials');
     }
   };
 
@@ -52,7 +54,7 @@ function Login({ onLogin }) {
           </button>
         </form>
         <p className="text-center mt-4 text-gray-600 text-sm">
-          Default: admin / admin123
+          Default: admin / admin1234
         </p>
       </div>
     </div>

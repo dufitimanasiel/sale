@@ -1,6 +1,8 @@
 const express = require('express');
 const cors = require('cors');
-require('dotenv').config();
+const dotenv = require('dotenv');
+dotenv.config({ quiet: true });
+const pool = require('./config/db');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -20,6 +22,22 @@ app.use('/api/products', productRoutes);
 app.use('/api/sales', saleRoutes);
 app.use('/api/reports', reportRoutes);
 
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-});
+// Test database connection first
+const startServer = async () => {
+    try {
+        // Test DB connection
+        const connection = await pool.getConnection();
+        console.log('Database connection successfully');
+        connection.release();
+
+        // Start server only if DB connected
+        app.listen(PORT, () => {
+            console.log(`Server running on port ${PORT}`);
+        });
+    } catch (error) {
+        console.error('Database connection failed:', error.message);
+        process.exit(1);
+    }
+};
+
+startServer();
